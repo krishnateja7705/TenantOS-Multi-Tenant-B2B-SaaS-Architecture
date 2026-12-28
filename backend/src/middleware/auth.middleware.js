@@ -25,6 +25,10 @@ export async function authenticate(req, res, next) {
     });
   }
 
+  if (typeof decoded !== "object" || typeof decoded.sub !== "string") {
+    return res.status(401).json({ message: "Invalid token claims" });
+  }
+
   try {
     const user = await prisma.user.findUnique({
       where: { id: decoded.sub },
@@ -52,7 +56,7 @@ export async function authenticate(req, res, next) {
       return next();
     }
 
-    if (!decoded.membershipId) {
+    if (typeof decoded.membershipId !== "string") {
       return res.status(403).json({
         message: "Organization access required",
       });

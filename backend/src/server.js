@@ -6,6 +6,7 @@ import helmet from "helmet";
 
 import prisma from "./config/database.js";
 import authRoutes from "./routes/auth.routes.js";
+import workspaceRoutes from "./routes/workspace.routes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
@@ -50,6 +51,7 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/workspace", workspaceRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
@@ -58,7 +60,7 @@ app.use((req, res) => {
 });
 
 app.use((error, req, res, next) => {
-  console.error(error.name, error.code || "");
+  if (!error.status && !["P2002", "P2003", "P2025"].includes(error.code)) console.error(error.name, error.code || "");
 
   if (error.code === "P2002") {
     return res.status(409).json({
@@ -66,10 +68,10 @@ app.use((error, req, res, next) => {
     });
   }
 
-  if (error.status === 400) {
-    return res.status(400).json({
-      message: "Invalid request",
-    });
+  if (error.code === "P2003") return res.status(409).json({ message: "Record is still referenced or the related record is invalid" });
+  if (error.code === "P2025") return res.status(404).json({ message: "Record not found" });
+  if ([400, 403, 404, 409, 429].includes(error.status)) {
+    return res.status(error.status).json({ message: error.type === "entity.parse.failed" ? "Invalid JSON request" : error.message });
   }
 
   res.status(500).json({
@@ -80,6 +82,7 @@ app.use((error, req, res, next) => {
 async function startServer() {
   try {
     await prisma.$connect();
+    await prisma.$queryRaw`SELECT 1`;
 
     app.listen(PORT, "127.0.0.1", () => {
       console.log("--------------------------------");

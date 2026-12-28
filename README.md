@@ -1,125 +1,107 @@
-
 # TenantOS
 
-### Multi-Tenant B2B SaaS Architecture
+**Multi-Tenant B2B SaaS Architecture** — Infotact Solutions web-development internship.
 
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
-![React](https://img.shields.io/badge/Frontend-React-61DAFB)
-![Node.js](https://img.shields.io/badge/Backend-Node.js-339933)
-![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
-![Prisma](https://img.shields.io/badge/ORM-Prisma-2D3748)
+TenantOS provides a shared application for multiple organizations with tenant-scoped APIs, organization membership, role-based permissions, departments, employees, projects and task management. It runs locally using a real PostgreSQL database.
 
-## Overview
+## Run locally (existing Windows setup)
 
-TenantOS is a full-stack multi-tenant B2B SaaS platform
-designed to streamline organizational management,
-workforce administration, project tracking and task
-allocation within a shared application infrastructure.
+This update uses the original seven-table Prisma schema and existing dependency locks.
+Do not replace the working `backend/.env`, reset PostgreSQL or delete the Git repository.
 
-Developed as part of the Infotact Solutions Internship
-Program.
+1. Stop the running backend and frontend terminals.
+2. Merge these source files into the existing TenantOS root (keep `.git`, `.env` and installed dependencies).
+3. Start the backend in VS Code CMD:
+   ```cmd
+   cd /d "%USERPROFILE%\TenantOS\backend"
+   npm run dev
+   ```
+4. In a second CMD:
+   ```cmd
+   cd /d "%USERPROFILE%\TenantOS\frontend"
+   npm run dev
+   ```
+5. Open http://localhost:5173. API health: http://127.0.0.1:5000/api/health.
 
-## Project Objectives
+If dependencies are missing, run `npm ci` in each directory. On a new database only, configure `backend/.env` from `.env.example` using a real database URL and random JWT secret, then run `npx prisma validate`, `npx prisma db push` and `npx prisma generate` in the backend. Existing initialized databases do not need a schema change.
 
-- Implement a scalable multi-tenant architecture.
-- Ensure tenant-level data isolation.
-- Implement secure authentication and authorization.
-- Provide centralized organizational management.
-- Enable efficient workforce and project management.
+## Mid-review demonstration
 
-## Technology Stack
+Sign in with your existing organization administrator or register an organization in the browser.
+To create two fictional workspaces with data and a platform administrator, run this **once** in a separate backend terminal:
 
-| Layer | Technology |
+```cmd
+npm run seed:demo
+```
+
+It adds new isolated demo records (does not overwrite existing accounts), prints five randomly generated local demo credentials, and creates projects and tasks for both organizations. Keep those credentials private. Every run creates another unique demo set.
+
+1. Log in as the first tenant admin; show dashboard, team, projects and task board.
+2. Create a department, employee, project and assigned task.
+3. Sign out and log in as the employee; update the assigned task status. Refresh to demonstrate persistence.
+4. Log in as the second tenant admin; show that their workspace contains different records.
+5. Log in as the platform admin; show organization status management. If demonstrating suspension, reactivate the tenant afterward.
+6. Show the automated API security checks below.
+
+## Automated integration tests
+
+With the backend running and the same database configuration, open another backend CMD terminal:
+
+```cmd
+npm test
+```
+
+The script creates uniquely named disposable test organizations and users, tests authentication, authorization, data isolation, management workflows and persistence, and removes only its own test fixtures. Use a development database, never production. Tests are synchronous and sequential. Expected: **56 API checks passed.**
+
+Frontend verification:
+
+```cmd
+npm run lint
+npm run build
+```
+
+## Role permissions
+
+| Capability | Super Admin | Tenant Admin | Employee |
+|---|---|---|---|
+| View platform tenant list and change status | Yes | No | No |
+| Company-specific dashboard | No | Yes | Assigned work only |
+| Department management | No | Yes | No |
+| Employee management | No | Yes | No |
+| Projects | No | Manage | Read assigned projects |
+| Tasks | No | Manage | Read and change status of assigned tasks |
+| Tenant audit log | No | Yes | No |
+
+Role checks are enforced by the server. Every tenant-scoped query uses the authenticated membership's organization ID; user requests cannot select another tenant implicitly. Composite foreign keys also restrict cross-tenant task/project, task/assignee and employee/department relationships. Passwords are hashed with bcrypt; JWTs are verified on protected requests and membership/organization status is checked against the database. Public authentication requests have a simple in-memory rate limit.
+
+## API summary
+
+All workspace endpoints require a Bearer token; permissions depend on the role.
+
+| Endpoint | Methods |
 |---|---|
-| Frontend | React.js, Vite |
-| Styling | Tailwind CSS |
-| Backend | Node.js, Express.js |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| Authentication | JWT, bcrypt |
-| Validation | Zod |
-| Security | Helmet, CORS |
-| Version Control | Git, GitHub |
+| /api/health | GET |
+| /api/auth/register, /api/auth/login | POST |
+| /api/auth/me | GET |
+| /api/workspace/dashboard | GET |
+| /api/workspace/organizations | GET |
+| /api/workspace/organizations/:id | PATCH |
+| /api/workspace/departments | GET, POST |
+| /api/workspace/departments/:id | PATCH, DELETE |
+| /api/workspace/members | GET, POST |
+| /api/workspace/members/:id | PATCH (designation, department, active status) |
+| /api/workspace/projects | GET, POST |
+| /api/workspace/projects/:id | GET, PATCH, DELETE |
+| /api/workspace/tasks | GET, POST |
+| /api/workspace/tasks/:id | GET, PATCH, DELETE |
+| /api/workspace/audit | GET |
 
-## Planned Core Modules
+Department and project deletion is restricted when referenced by other records. Employee access is deactivated rather than erasing its historical assignments/activity. New employee emails must be unused; inviting existing accounts into additional organizations is not included. Browser session tokens use sessionStorage; no production hosting is configured.
 
-- Super Admin Dashboard
-- Tenant Admin Dashboard
-- Employee Dashboard
-- Organization Management
-- Department Management
-- Employee Management
-- Project Management
-- Task Management
-- Role-Based Access Control
-- Tenant-Level Data Isolation
-- Audit Logging
+## Project scope and status
 
-## System Architecture
+React + Vite, Node.js + Express, PostgreSQL, Prisma 7, JWT, bcrypt, Zod, Helmet, CORS, Git and GitHub. The UI uses real API data and supports desktop and mobile layouts. There is no AI/ML, payment gateway or AWS deployment. The application is a local internship prototype, not a fully hardened production SaaS. The business modules and implementation stack are project design choices based on the broad assignment letter.
 
-React Frontend
-       |
-Express REST API
-       |
-Authentication and Authorization
-       |
-Prisma ORM
-       |
-PostgreSQL Database
+See TEST_RESULTS.md for verified checks and limitations, and DEVELOPMENT_LOG.md for the project history.
 
-## Database Models
-
-- User
-- Organization
-- Membership
-- Department
-- Project
-- Task
-- AuditLog
-
-## Development Progress
-
-- [x] Development environment setup
-- [x] React frontend initialization
-- [x] PostgreSQL configuration
-- [x] Prisma ORM integration
-- [x] Database schema implementation
-- [x] Express backend initialization
-- [x] Database connectivity testing
-- [x] Organization registration API
-- [x] JWT token generation
-- [ ] Complete authentication testing
-- [ ] Role-based authorization testing
-- [ ] Core business management APIs
-- [ ] Frontend dashboard development
-- [ ] Frontend and backend integration
-- [ ] Tenant isolation testing
-- [ ] Final testing and documentation
-
-## Project Structure
-
-    TenantOS/
-    ├── backend/
-    │   ├── prisma/
-    │   ├── src/
-    │   │   ├── config/
-    │   │   ├── controllers/
-    │   │   ├── middleware/
-    │   │   ├── routes/
-    │   │   └── server.js
-    │   └── package.json
-    ├── frontend/
-    ├── .gitignore
-    └── README.md
-
-## Developer
-
-Krishna Teja Veepuru
-
-## Internship
-
-Infotact Solutions
-
-## Project Status
-
-Currently under active development.
+**Developer:** Krishna Teja Veepuru.

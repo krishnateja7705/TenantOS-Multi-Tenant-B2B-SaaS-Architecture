@@ -1,0 +1,9 @@
+PASS UI Register an organization in browser
+PASS UI Create and display department
+PASS UI Create employee and assign department
+PASS UI Create project
+PASS UI Create assigned task
+PASS UI Employee updates assigned task; status persists after reload
+PASS UI Mobile layout and navigation
+PASS UI Platform admin manages tenant suspension and reactivation
+PASS UI No browser runtime errors in tested workflow

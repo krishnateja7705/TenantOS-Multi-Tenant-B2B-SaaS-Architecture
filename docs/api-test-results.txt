@@ -1,0 +1,62 @@
+
+> backend@1.0.0 test
+> node scripts/test-api.js
+
+PASS Health HTTP 200
+PASS Register tenant a HTTP 201
+PASS Register tenant b HTTP 201
+PASS Valid administrator login HTTP 200
+PASS Wrong password rejected HTTP 401
+PASS Duplicate email rejected HTTP 409
+PASS No token rejected HTTP 401
+PASS Invalid token rejected HTTP 401
+PASS Valid token accepted HTTP 200
+PASS Tenant cannot access platform administration HTTP 403
+PASS Create department HTTP 201
+PASS Create tenant B department HTTP 201
+PASS Update department HTTP 200
+PASS Cross-tenant department edit rejected HTTP 404
+PASS Cross-tenant employee department rejected HTTP 404
+PASS Create employee HTTP 201
+PASS Create project with injected tenant rejected HTTP 400
+PASS Create tenant B employee HTTP 201
+PASS Reject reverse project dates HTTP 400
+PASS Create project HTTP 201
+PASS Create private tenant B project HTTP 201
+PASS Tenant A project list HTTP 200
+PASS Cross-tenant read blocked HTTP 404
+PASS Cross-tenant update blocked HTTP 404
+PASS Cross-tenant task project rejected HTTP 404
+PASS Create tenant B task HTTP 201
+PASS Cross-tenant assignee rejected HTTP 404
+PASS Assign task to employee HTTP 201
+PASS Create unassigned task HTTP 201
+PASS Reject deletion of project with tasks HTTP 409
+PASS Employee login HTTP 200
+PASS Employee task list HTTP 200
+PASS Employee cannot create projects HTTP 403
+PASS Employee cannot read another tenant task HTTP 404
+PASS Employee cannot edit unassigned task HTTP 404
+PASS Employee cannot change task title HTTP 400
+PASS Employee updates assigned task HTTP 200
+PASS Task status persisted HTTP 200
+PASS Tenant dashboard HTTP 200
+PASS Employee dashboard HTTP 200
+PASS Employee sees assigned projects only HTTP 200
+PASS Tenant audit log HTTP 200
+PASS Deactivate employee membership HTTP 200
+PASS Inactive membership token rejected HTTP 403
+PASS Inactive membership login denied HTTP 403
+PASS Super admin login HTTP 200
+PASS Super admin dashboard HTTP 200
+PASS Super admin organization list HTTP 200
+PASS Suspend tenant HTTP 200
+PASS Suspended tenant token rejected HTTP 403
+PASS Suspended tenant login rejected HTTP 403
+PASS Reactivate tenant HTTP 200
+PASS Tenant access restored HTTP 200
+PASS Delete task HTTP 204
+PASS Delete other task HTTP 204
+PASS Delete empty project HTTP 204
+Disposable test fixtures removed.
+56 API checks passed.
